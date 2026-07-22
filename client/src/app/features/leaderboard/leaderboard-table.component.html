@@ -1,0 +1,49 @@
+<div class="leaderboard-table__toolbar">
+  <app-table-export-buttons [target]="exportTarget" [filenameBase]="'leaderboard-' + kind" />
+</div>
+<table #exportTarget class="leaderboard-table {{ 'leaderboard-table--' + kind }}">
+  <thead>
+    <tr>
+      <th>Rank</th>
+      <th>Fund Name</th>
+      <th>AMC</th>
+      <th>Category</th>
+      <th>Type</th>
+      <th class="num">AUM (₹ Cr)</th>
+      <th class="num">{{ periodLabel }} Return</th>
+      <th class="num">Current NAV</th>
+      <th class="num">Nifty 50 {{ periodLabel }} Return</th>
+      @if (showBeatNifty) {
+        <th>Beat Nifty?</th>
+      }
+    </tr>
+  </thead>
+  <tbody>
+    @for (row of rows; track row.schemeCode) {
+      <tr [routerLink]="['/compare', row.schemeCode]" class="leaderboard-table__row">
+        <td><span class="leaderboard-table__rank">{{ row.rank }}</span></td>
+        <td>{{ row.schemeName }}</td>
+        <td>{{ row.amcName }}</td>
+        <td>{{ row.category }}</td>
+        <td>{{ shortType(row.schemeType) }}</td>
+        <td class="num">{{ row.aumCr != null ? (row.aumCr | number: '1.0-0') : '—' }}</td>
+        <td class="num" [class.positive]="row.returnPct >= 0" [class.negative]="row.returnPct < 0">
+          {{ row.returnPct | number: '1.2-2' }}%
+        </td>
+        <td class="num">{{ row.currentNav | number: '1.2-2' }}</td>
+        <td class="num">{{ row.niftyReturnPct | number: '1.2-2' }}%</td>
+        @if (showBeatNifty) {
+          <td>
+            <span class="leaderboard-table__badge" [class.leaderboard-table__badge--yes]="row.beatNifty">
+              {{ row.beatNifty ? 'Yes' : 'No' }}
+            </span>
+          </td>
+        }
+      </tr>
+    } @empty {
+      <tr>
+        <td colspan="10" class="leaderboard-table__empty">No funds found for this filter.</td>
+      </tr>
+    }
+  </tbody>
+</table>

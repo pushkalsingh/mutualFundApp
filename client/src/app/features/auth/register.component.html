@@ -1,0 +1,30 @@
+<section class="auth-form">
+  <div class="auth-form__card">
+    <h1>Create Account</h1>
+    <p class="auth-form__subtitle">Save a portfolio and track your gains and losses.</p>
+
+    <form (ngSubmit)="submit()" #form="ngForm">
+      <label>
+        Email
+        <input type="email" name="email" required [(ngModel)]="email" autocomplete="email" />
+      </label>
+      <label>
+        Password
+        <input type="password" name="password" required minlength="8" [(ngModel)]="password" autocomplete="new-password" />
+        <span class="auth-form__hint">At least 8 characters.</span>
+      </label>
+
+      @if (errorMessage()) {
+        <p class="auth-form__error">{{ errorMessage() }}</p>
+      }
+
+      <button type="submit" [disabled]="form.invalid || submitting()">
+        {{ submitting() ? 'Creating account…' : 'Sign Up' }}
+      </button>
+    </form>
+
+    <app-google-sign-in-button (success)="onGoogleSuccess()" (failure)="onGoogleFailure($event)" />
+
+    <p class="auth-form__switch">Already have an account? <a routerLink="/login">Log in</a></p>
+  </div>
+</section>

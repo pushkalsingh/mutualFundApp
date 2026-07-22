@@ -1,0 +1,55 @@
+<section class="leaderboard-page">
+  <h1>Leaderboards</h1>
+
+  <div class="leaderboard-page__tabs">
+    @for (tab of tabs; track tab.kind) {
+      <a
+        class="leaderboard-page__tab"
+        [class.active]="activeKind() === tab.kind"
+        [routerLink]="['/leaderboard', tab.kind]"
+      >
+        {{ tab.label }}
+      </a>
+    }
+  </div>
+
+  <div class="leaderboard-page__period-tabs">
+    @for (p of periods; track p.key) {
+      <button type="button" class="leaderboard-page__period" [class.active]="period() === p.key" (click)="onPeriodChange(p.key)">
+        {{ p.label }}
+      </button>
+    }
+  </div>
+
+  <div class="leaderboard-page__toolbar">
+    <label>
+      Category:
+      <select [ngModel]="category()" (ngModelChange)="onCategoryChange($event)">
+        <option value="">All</option>
+        @for (cat of categories; track cat) {
+          <option [value]="cat">{{ cat }}</option>
+        }
+      </select>
+    </label>
+
+    <label>
+      Min AUM (₹ Cr):
+      <input type="number" min="0" step="100" placeholder="Any" [(ngModel)]="minAum" (ngModelChange)="onMinAumChange()" />
+    </label>
+
+    @if (result(); as r) {
+      <span class="leaderboard-page__asof">As of {{ r.asOf | date: 'mediumDate' }} · Nifty 50 {{ r.period }} Return: {{ r.niftyReturnPct | number: '1.2-2' }}%</span>
+    }
+  </div>
+
+  @if (loading()) {
+    <app-spinner />
+  } @else if (result(); as r) {
+    <div class="leaderboard-page__card">
+      <app-leaderboard-table [rows]="r.rows" [showBeatNifty]="activeKind() === 'risen'" [periodLabel]="r.period" [kind]="r.kind" />
+    </div>
+    <div class="leaderboard-page__partner">
+      <app-affiliate-cta variant="compact" />
+    </div>
+  }
+</section>

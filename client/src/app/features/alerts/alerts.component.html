@@ -1,0 +1,101 @@
+<section class="alerts-page">
+  <h1>Alert Thresholds</h1>
+  <p class="alerts-page__subtitle">
+    Get an email when a fund's return or NAV crosses a threshold you set — checked once per daily data refresh.
+  </p>
+
+  <div class="alerts-page__add">
+    <h2>New Alert</h2>
+    <div class="alerts-page__add-form">
+      <div class="alerts-page__add-fund">
+        @if (selectedScheme(); as s) {
+          <span class="alerts-page__selected-fund">
+            {{ s.schemeName }}
+            <button type="button" (click)="clearSelectedFund()" aria-label="Change fund">×</button>
+          </span>
+        } @else {
+          <app-fund-search [clearOnSelect]="true" (fundSelected)="onFundSelected($event)" />
+        }
+      </div>
+      <label>
+        Metric
+        <select [(ngModel)]="metric" name="metric">
+          <option value="returnPct">Return %</option>
+          <option value="currentNav">Current NAV</option>
+        </select>
+      </label>
+      @if (metric === 'returnPct') {
+        <label>
+          Period
+          <select [(ngModel)]="period" name="period">
+            <option value="1M">1M</option>
+            <option value="3M">3M</option>
+            <option value="6M">6M</option>
+            <option value="1Y">1Y</option>
+          </select>
+        </label>
+      }
+      <label>
+        Condition
+        <select [(ngModel)]="condition" name="condition">
+          <option value="above">Goes above</option>
+          <option value="below">Goes below</option>
+        </select>
+      </label>
+      <label>
+        Threshold
+        <input type="number" step="0.01" [(ngModel)]="thresholdValue" name="thresholdValue" placeholder="e.g. 10" />
+      </label>
+      <button
+        type="button"
+        class="alerts-page__add-button"
+        [disabled]="!selectedScheme() || thresholdValue == null || adding()"
+        (click)="submitAdd()"
+      >
+        {{ adding() ? 'Creating…' : 'Create Alert' }}
+      </button>
+    </div>
+    @if (addError()) {
+      <p class="alerts-page__error">{{ addError() }}</p>
+    }
+  </div>
+
+  @if (loading()) {
+    <app-spinner />
+  } @else if (errorMessage()) {
+    <p class="alerts-page__status alerts-page__status--error">{{ errorMessage() }}</p>
+  } @else if (alerts().length === 0) {
+    <p class="alerts-page__status">No alerts yet — create one above.</p>
+  } @else {
+    <div class="alerts-page__toolbar">
+      <app-table-export-buttons [target]="exportTarget" filenameBase="alerts" />
+    </div>
+    <div class="alerts-page__card">
+      <table #exportTarget class="alerts-table">
+        <thead>
+          <tr>
+            <th>Fund</th>
+            <th>Condition</th>
+            <th>Last Triggered</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (a of alerts(); track a._id) {
+            <tr>
+              <td>{{ a.schemeName }}</td>
+              <td>
+                {{ a.metric === 'returnPct' ? (a.period + ' Return') : 'Current NAV' }}
+                {{ a.condition === 'above' ? '≥' : '≤' }} {{ a.thresholdValue }}{{ a.metric === 'returnPct' ? '%' : '' }}
+              </td>
+              <td>{{ a.lastTriggeredAt ? (a.lastTriggeredAt | date: 'medium') : 'Not yet' }}</td>
+              <td>
+                <button type="button" class="alerts-table__remove" (click)="remove(a._id)" aria-label="Remove alert">×</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

@@ -1,0 +1,60 @@
+@if (holdings.available) {
+  <div class="holdings">
+    <div class="holdings__header">
+      <h3>Top Holdings</h3>
+      @if (holdings.portfolioDate) {
+        <span class="holdings__asof">Portfolio as of {{ holdings.portfolioDate | date: 'MMM yyyy' }}</span>
+      }
+      <app-table-export-buttons [target]="exportTarget" filenameBase="top-holdings" />
+    </div>
+    <div class="holdings__scroll">
+      <table #exportTarget class="holdings__table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Company</th>
+            <th>Sector</th>
+            <th>Cap</th>
+            <th class="num">Market Cap (₹ Cr)</th>
+            <th class="num">Price (₹)</th>
+            <th class="num">6M Change</th>
+            <th>Trend</th>
+            <th class="num">% of Corpus</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (h of holdings.holdings; track h.companyName; let i = $index) {
+            <tr>
+              <td>{{ i + 1 }}</td>
+              <td>{{ h.companyName }}</td>
+              <td>{{ h.sectorName ?? '—' }}</td>
+              <td>
+                <span class="cap-badge" [class]="'cap-badge--' + capCssClass(h.capCategory)">{{ h.capCategory }}</span>
+              </td>
+              <td class="num">{{ h.marketCapCr != null ? (h.marketCapCr | number: '1.0-0') : '—' }}</td>
+              <td class="num">{{ h.currentPrice != null ? (h.currentPrice | number: '1.2-2') : '—' }}</td>
+              <td
+                class="num"
+                [class.positive]="(h.sixMonthReturnPct ?? 0) >= 0 && h.sixMonthReturnPct != null"
+                [class.negative]="(h.sixMonthReturnPct ?? 0) < 0 && h.sixMonthReturnPct != null"
+              >
+                {{ h.sixMonthReturnPct != null ? (h.sixMonthReturnPct | number: '1.2-2') + '%' : '—' }}
+              </td>
+              <td>
+                <span class="trend-badge" [class]="'trend-badge--' + h.trend.toLowerCase()">{{ h.trend }}</span>
+              </td>
+              <td class="num">{{ h.corpusPercent | number: '1.2-2' }}%</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="holdings__disclaimer">
+      Sourced from third-party fund/stock data pages, not an official AMFI/SEBI feed — treat as indicative. Cap
+      category is an approximate market-cap threshold, not AMFI's official bi-annual ranking. Trend is a simple
+      ±5% 6-month price move, not a technical signal.
+    </p>
+  </div>
+} @else {
+  <p class="holdings__unavailable">Portfolio holdings not available for this fund yet.</p>
+}

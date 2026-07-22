@@ -1,0 +1,70 @@
+<section class="dashboard">
+  <div class="dashboard__hero">
+    <h1>Mutual Fund vs Nifty 50 Analyzer</h1>
+    <p class="dashboard__subtitle">See how your mutual fund stacks up against the broad market over the trailing 6 months.</p>
+  </div>
+
+  @if (nifty(); as n) {
+    <div class="dashboard__card">
+      <span class="dashboard__card-label">Nifty 50 · {{ n.period }} Return</span>
+      <span class="dashboard__card-value" [class.positive]="n.returnPct >= 0" [class.negative]="n.returnPct < 0">
+        {{ n.returnPct | number: '1.2-2' }}%
+      </span>
+      <span class="dashboard__card-asof">As of {{ n.asOf | date: 'mediumDate' }}</span>
+    </div>
+  }
+
+  <div class="dashboard__search">
+    <h2>Find a fund</h2>
+    <app-fund-search (fundSelected)="onFundSelected($event)" />
+  </div>
+
+  <div class="dashboard__links">
+    <a routerLink="/leaderboard/corrected" class="dashboard__link dashboard__link--corrected">
+      <span class="dashboard__link-icon">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 6L10 15L14 11L20 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M15 18H20V13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </span>
+      <h3>Top 10 Corrected</h3>
+      <p>Funds with the largest 6-month decline</p>
+    </a>
+    <a routerLink="/leaderboard/risen" class="dashboard__link dashboard__link--risen">
+      <span class="dashboard__link-icon">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 18L10 9L14 13L20 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M15 6H20V11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </span>
+      <h3>Top 10 Risen</h3>
+      <p>Funds with the largest 6-month gain</p>
+    </a>
+    <a routerLink="/leaderboard/following-market" class="dashboard__link dashboard__link--following">
+      <span class="dashboard__link-icon">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="2" />
+          <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2" />
+        </svg>
+      </span>
+      <h3>Top 10 Following Market</h3>
+      <p>Funds tracking Nifty 50 most closely</p>
+    </a>
+    <a routerLink="/sector" class="dashboard__link dashboard__link--sector">
+      <span class="dashboard__link-icon">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="4" y="4" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2" />
+          <rect x="13" y="4" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2" />
+          <rect x="4" y="13" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2" />
+          <rect x="13" y="13" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2" />
+        </svg>
+      </span>
+      <h3>Sector-wise Performance</h3>
+      <p>Pick a category, see all three leaderboards for it at once</p>
+    </a>
+  </div>
+
+  <div class="dashboard__partner">
+    <app-affiliate-cta />
+  </div>
+</section>

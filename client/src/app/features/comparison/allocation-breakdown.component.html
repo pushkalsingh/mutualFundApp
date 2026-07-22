@@ -1,0 +1,78 @@
+<div class="allocation">
+  <h3>Sector &amp; Market Cap Allocation</h3>
+
+  @if (loading()) {
+    <app-spinner />
+  } @else if (data(); as d) {
+    @if (d.available) {
+      <p class="allocation__subtitle">
+        Based on disclosed top holdings as of {{ d.portfolioDate.slice(0, 10) }}. Top-5 sector concentration:
+        <strong>{{ d.top5ConcentrationPct | number: '1.1-1' }}%</strong>.
+      </p>
+
+      <div class="allocation__columns">
+        <div class="allocation__col">
+          <h4>Sector Allocation</h4>
+          @for (s of d.sectorAllocation; track s.sector) {
+            <div class="allocation__bar-row">
+              <span class="allocation__bar-label">{{ s.sector }}</span>
+              <div class="allocation__bar-track">
+                <div class="allocation__bar-fill" [style.width]="barWidth(s.pct, maxPct(d.sectorAllocation))"></div>
+              </div>
+              <span class="allocation__bar-value">{{ s.pct | number: '1.1-1' }}%</span>
+            </div>
+          }
+        </div>
+
+        <div class="allocation__col">
+          <h4>Market Cap Allocation</h4>
+          @for (c of d.capAllocation; track c.cap) {
+            <div class="allocation__bar-row">
+              <span class="allocation__bar-label">{{ c.cap }}</span>
+              <div class="allocation__bar-track">
+                <div class="allocation__bar-fill allocation__bar-fill--cap" [style.width]="barWidth(c.pct, maxPct(d.capAllocation))"></div>
+              </div>
+              <span class="allocation__bar-value">{{ c.pct | number: '1.1-1' }}%</span>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="allocation__benchmark-header">
+        <h4>vs. Nifty 50 Sector Weights (approximate)</h4>
+        <app-table-export-buttons [target]="exportTarget" filenameBase="sector-benchmark-comparison" />
+      </div>
+      <p class="allocation__disclaimer">
+        Our holdings scrape and NSE's own sector classification use different taxonomies, so this is a best-effort,
+        directional comparison only — not an exact reconciliation. Nifty 50 weights are a static, point-in-time
+        reference (NSE rebalances the index semi-annually), not a live feed.
+      </p>
+      <div class="allocation__scroll">
+        <table #exportTarget>
+          <thead>
+            <tr>
+              <th>Sector</th>
+              <th class="num">Fund %</th>
+              <th class="num">Nifty 50 %</th>
+              <th class="num">Over/Under Weight</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (b of d.benchmarkComparison; track b.bucket) {
+              <tr>
+                <td>{{ b.bucket }}</td>
+                <td class="num">{{ b.fundPct | number: '1.1-1' }}%</td>
+                <td class="num">{{ b.niftyPct | number: '1.1-1' }}%</td>
+                <td class="num" [class.positive]="b.overweightPct >= 0" [class.negative]="b.overweightPct < 0">
+                  {{ b.overweightPct >= 0 ? '+' : '' }}{{ b.overweightPct | number: '1.1-1' }}%
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="allocation__status">No holdings data available for this fund yet.</p>
+    }
+  }
+</div>

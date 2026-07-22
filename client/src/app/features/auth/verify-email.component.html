@@ -1,0 +1,21 @@
+<section class="auth-form">
+  <div class="auth-form__card">
+    <h1>Verify Email</h1>
+    @switch (state()) {
+      @case ('verifying') {
+        <p class="auth-form__subtitle">Verifying...</p>
+      }
+      @case ('success') {
+        <p class="auth-form__subtitle">Your email is verified. Thanks!</p>
+        <p class="auth-form__switch"><a routerLink="/portfolio">Go to your portfolio</a></p>
+      }
+      @case ('missing-token') {
+        <p class="auth-form__error">This link is missing its verification token.</p>
+      }
+      @case ('error') {
+        <p class="auth-form__error">{{ errorMessage() }}</p>
+        <p class="auth-form__switch"><a routerLink="/portfolio">Go to your portfolio</a> to request a new link.</p>
+      }
+    }
+  </div>
+</section>

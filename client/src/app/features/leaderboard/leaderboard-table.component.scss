@@ -1,0 +1,148 @@
+.leaderboard-table__toolbar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.6rem 0.6rem 0;
+  background: var(--color-surface);
+}
+
+.leaderboard-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.89rem;
+  background: var(--color-surface);
+
+  th,
+  td {
+    padding: 0.65rem 0.8rem;
+    text-align: left;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  th {
+    font-weight: 700;
+    color: var(--color-text-secondary);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    background: var(--color-surface-alt);
+    white-space: nowrap;
+  }
+
+  thead tr th:first-child {
+    border-top-left-radius: var(--radius-md);
+  }
+
+  thead tr th:last-child {
+    border-top-right-radius: var(--radius-md);
+  }
+
+  .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .positive {
+    color: var(--color-success);
+    font-weight: 600;
+  }
+
+  .negative {
+    color: var(--color-danger);
+    font-weight: 600;
+  }
+}
+
+.leaderboard-table__rank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-text-secondary);
+}
+
+.leaderboard-table__row {
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+
+  &:nth-child(even) {
+    background: var(--color-surface-alt);
+  }
+
+  &:hover {
+    background: var(--color-primary-light);
+  }
+
+  &:nth-child(1) .leaderboard-table__rank {
+    background: var(--color-primary);
+    color: #fff;
+  }
+
+  &:nth-child(2) .leaderboard-table__rank {
+    background: var(--color-primary-soft);
+    color: var(--color-primary-dark);
+  }
+
+  &:nth-child(3) .leaderboard-table__rank {
+    background: var(--color-primary-light);
+    color: var(--color-primary);
+  }
+}
+
+// Each leaderboard "kind" gets its own alternate-row tint and hover color
+// so the Corrected/Risen/Following-Market tables (and the same three on
+// the Sector page) feel like distinct destinations, not identical tables
+// with different data.
+.leaderboard-table--corrected .leaderboard-table__row {
+  &:nth-child(even) {
+    background: var(--color-danger-light);
+  }
+
+  &:hover {
+    background: var(--color-danger-soft);
+  }
+}
+
+.leaderboard-table--risen .leaderboard-table__row {
+  &:nth-child(even) {
+    background: var(--color-success-light);
+  }
+
+  &:hover {
+    background: var(--color-success-soft);
+  }
+}
+
+.leaderboard-table--following-market .leaderboard-table__row {
+  &:nth-child(even) {
+    background: var(--color-primary-light);
+  }
+
+  &:hover {
+    background: var(--color-primary-soft);
+  }
+}
+
+.leaderboard-table__badge {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.74rem;
+  font-weight: 600;
+  background: var(--color-danger-light);
+  color: var(--color-danger);
+
+  &--yes {
+    background: var(--color-success-light);
+    color: var(--color-success);
+  }
+}
+
+.leaderboard-table__empty {
+  text-align: center;
+  color: var(--color-text-muted);
+  padding: 1.75rem;
+}

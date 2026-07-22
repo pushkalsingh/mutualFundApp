@@ -1,0 +1,27 @@
+.disclaimer {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  text-align: center;
+  max-width: 900px;
+  margin: 0.5rem auto;
+  line-height: 1.5;
+  padding: 0.6rem 1rem;
+}
+
+.disclaimer--demo-data {
+  color: var(--color-warning);
+  font-weight: 600;
+  margin-top: 1.5rem;
+
+  code {
+    background: var(--color-warning-light);
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+  }
+}
+
+.disclaimer--real-data {
+  color: var(--color-success);
+  font-weight: 600;
+  margin-top: 1.5rem;
+}

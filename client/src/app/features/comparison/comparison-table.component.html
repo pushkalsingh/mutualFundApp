@@ -1,0 +1,58 @@
+<div class="comparison-table">
+  <div class="comparison-table__header">
+    <h3>Analytics Comparison</h3>
+    @if (niftyReturnPct != null) {
+      <span class="comparison-table__nifty">Nifty 50 {{ periodLabel }} Return: {{ niftyReturnPct | number: '1.2-2' }}%</span>
+    }
+    <app-table-export-buttons [target]="exportTarget" filenameBase="fund-analytics-comparison" />
+  </div>
+  <div class="comparison-table__scroll">
+    <table #exportTarget>
+      <thead>
+        <tr>
+          <th>Fund</th>
+          <th class="num">{{ periodLabel }} Return</th>
+          <th class="num">Alpha</th>
+          <th class="num">Category Alpha</th>
+          <th class="num">Beta</th>
+          <th class="num">Correlation</th>
+          <th class="num">Tracking Score</th>
+          <th class="num">Current NAV</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows; track row.schemeCode) {
+          <tr>
+            <td>
+              <span class="comparison-table__swatch" [style.background]="row.color"></span>
+              {{ row.schemeName }}
+            </td>
+            @if (isAvailable(row.stats)) {
+              <td class="num" [class.positive]="row.stats.returnPct >= 0" [class.negative]="row.stats.returnPct < 0">
+                {{ row.stats.returnPct | number: '1.2-2' }}%
+              </td>
+              <td class="num" [class.positive]="row.stats.alpha >= 0" [class.negative]="row.stats.alpha < 0">
+                {{ row.stats.alpha | number: '1.2-2' }}%
+              </td>
+              <td class="num" [title]="row.stats.categoryBenchmark ? ('vs ' + row.stats.categoryBenchmark.benchmarkLabel) : ''">
+                @if (row.stats.categoryBenchmark; as cb) {
+                  <span [class.positive]="cb.categoryAlpha >= 0" [class.negative]="cb.categoryAlpha < 0">
+                    {{ cb.categoryAlpha | number: '1.2-2' }}%
+                  </span>
+                } @else {
+                  —
+                }
+              </td>
+              <td class="num">{{ row.stats.beta | number: '1.2-2' }}</td>
+              <td class="num">{{ row.stats.correlation | number: '1.2-2' }}</td>
+              <td class="num">{{ row.stats.trackingScore | number: '1.2-2' }}</td>
+              <td class="num">{{ row.stats.currentNav | number: '1.2-2' }}</td>
+            } @else {
+              <td class="comparison-table__unavailable" colspan="7">Insufficient history for analytics</td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

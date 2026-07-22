@@ -1,0 +1,49 @@
+<div class="comparison-table">
+  <div class="comparison-table__header">
+    <h3>Risk &amp; Drawdown Analytics ({{ periodLabel }})</h3>
+    <app-table-export-buttons [target]="exportTarget" filenameBase="risk-drawdown-analytics" />
+  </div>
+  <div class="comparison-table__scroll">
+    <table #exportTarget>
+      <thead>
+        <tr>
+          <th>Fund</th>
+          <th class="num">Sharpe Ratio</th>
+          <th class="num">Sortino Ratio</th>
+          <th class="num">Max Drawdown</th>
+          <th class="num">Recovery</th>
+          <th class="num">Upside Capture</th>
+          <th class="num">Downside Capture</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows; track row.schemeCode) {
+          <tr>
+            <td>
+              <span class="comparison-table__swatch" [style.background]="row.color"></span>
+              {{ row.schemeName }}
+            </td>
+            @if (isAvailable(row.stats)) {
+              <td class="num">{{ row.stats.sharpeRatio != null ? (row.stats.sharpeRatio | number: '1.2-2') : '—' }}</td>
+              <td class="num">{{ row.stats.sortinoRatio != null ? (row.stats.sortinoRatio | number: '1.2-2') : '—' }}</td>
+              <td class="num negative">{{ row.stats.maxDrawdownPct != null ? (row.stats.maxDrawdownPct | number: '1.2-2') + '%' : '—' }}</td>
+              <td class="num">
+                @if (row.stats.maxDrawdownPct == null || row.stats.maxDrawdownPct > -0.01) {
+                  —
+                } @else if (row.stats.recoveryDays != null) {
+                  {{ row.stats.recoveryDays }}d
+                } @else {
+                  <span class="comparison-table__pending">Not yet</span>
+                }
+              </td>
+              <td class="num">{{ row.stats.upsideCapturePct != null ? (row.stats.upsideCapturePct | number: '1.0-0') + '%' : '—' }}</td>
+              <td class="num">{{ row.stats.downsideCapturePct != null ? (row.stats.downsideCapturePct | number: '1.0-0') + '%' : '—' }}</td>
+            } @else {
+              <td class="comparison-table__unavailable" colspan="6">Insufficient history for analytics</td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

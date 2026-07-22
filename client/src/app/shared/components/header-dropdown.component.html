@@ -1,0 +1,13 @@
+<div class="header-dropdown">
+  <button type="button" class="header-dropdown__trigger" [class.active]="isActive" (click)="toggle()">
+    {{ label }}
+    <span class="header-dropdown__caret" [class.header-dropdown__caret--open]="open()">▾</span>
+  </button>
+  @if (open()) {
+    <div class="header-dropdown__panel">
+      @for (link of links; track link.path) {
+        <a [routerLink]="link.path" routerLinkActive="active" (click)="close()">{{ link.label }}</a>
+      }
+    </div>
+  }
+</div>

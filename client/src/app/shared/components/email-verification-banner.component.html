@@ -1,0 +1,15 @@
+@if (currentUser(); as u) {
+  @if (!u.emailVerified && !dismissed()) {
+    <div class="verify-banner">
+      @if (!sent()) {
+        <span>Please verify your email ({{ u.email }}) to secure your account.</span>
+        <button type="button" class="verify-banner__action" [disabled]="sending()" (click)="resend()">
+          {{ sending() ? 'Sending…' : 'Resend verification email' }}
+        </button>
+      } @else {
+        <span>Verification email sent — check your inbox.</span>
+      }
+      <button type="button" class="verify-banner__dismiss" aria-label="Dismiss" (click)="dismiss()">×</button>
+    </div>
+  }
+}

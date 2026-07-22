@@ -1,0 +1,33 @@
+<section class="auth-form">
+  <div class="auth-form__card">
+    <h1>Log In</h1>
+    <p class="auth-form__subtitle">Access your saved portfolio.</p>
+
+    <form (ngSubmit)="submit()" #form="ngForm">
+      <label>
+        Email
+        <input type="email" name="email" required [(ngModel)]="email" autocomplete="email" />
+      </label>
+      <label>
+        Password
+        <input type="password" name="password" required [(ngModel)]="password" autocomplete="current-password" />
+      </label>
+
+      @if (errorMessage()) {
+        <p class="auth-form__error">{{ errorMessage() }}</p>
+      }
+
+      <button type="submit" [disabled]="form.invalid || submitting()">
+        {{ submitting() ? 'Logging in…' : 'Log In' }}
+      </button>
+    </form>
+
+    <p class="auth-form__switch">
+      <a routerLink="/forgot-password">Forgot password?</a>
+    </p>
+
+    <app-google-sign-in-button (success)="onGoogleSuccess()" (failure)="onGoogleFailure($event)" />
+
+    <p class="auth-form__switch">Don't have an account? <a routerLink="/register">Sign up</a></p>
+  </div>
+</section>

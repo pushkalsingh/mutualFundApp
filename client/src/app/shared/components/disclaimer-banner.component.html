@@ -1,0 +1,18 @@
+@if (meta()?.source === 'real') {
+  <p class="disclaimer disclaimer--real-data">
+    Live data: fund identities, NAV history, and Nifty 50 values are sourced from AMFI (via mfapi.in) and
+    Yahoo Finance. This is real market data, not a simulation.
+  </p>
+} @else {
+  <p class="disclaimer disclaimer--demo-data">
+    Demo mode: fund and AMC names shown are real, but all NAV/return figures are randomly simulated for
+    demonstration and do NOT reflect actual fund performance. Run <code>npm run seed:real</code> for live data.
+  </p>
+}
+<p class="disclaimer">
+  This application is for informational and educational purposes only. It does not constitute investment
+  advice, a recommendation, or an offer to buy or sell any mutual fund scheme. Mutual fund investments are
+  subject to market risks. Past performance is not indicative of future results. Users should read
+  scheme-related documents carefully and/or consult a SEBI-registered investment advisor before making
+  investment decisions.
+</p>

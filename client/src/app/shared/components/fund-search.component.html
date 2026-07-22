@@ -1,0 +1,21 @@
+<div class="fund-search">
+  <input
+    type="text"
+    class="fund-search__input"
+    placeholder="Search by scheme name, AMC, or scheme code..."
+    [(ngModel)]="query"
+    (ngModelChange)="onInput($event)"
+    (focus)="onInput(query)"
+    (blur)="onBlur()"
+  />
+  @if (showResults()) {
+    <ul class="fund-search__results">
+      @for (scheme of results(); track scheme.schemeCode) {
+        <li class="fund-search__result" (mousedown)="select(scheme)">
+          <span class="fund-search__result-name">{{ scheme.schemeName }}</span>
+          <span class="fund-search__result-meta">{{ scheme.amcName }} · {{ scheme.category }} · #{{ scheme.schemeCode }}</span>
+        </li>
+      }
+    </ul>
+  }
+</div>

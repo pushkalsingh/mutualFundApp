@@ -1,0 +1,201 @@
+<section class="portfolio-page">
+  <h1>My Portfolio</h1>
+  <p class="portfolio-page__subtitle">Track your actual mutual fund holdings and see live gains and losses as data refreshes.</p>
+
+  @if (result(); as r) {
+    <div class="portfolio-page__summary">
+      <div class="portfolio-page__stat">
+        <span class="portfolio-page__stat-label">Total Invested</span>
+        <span class="portfolio-page__stat-value">₹{{ r.summary.totalInvested | number: '1.2-2' }}</span>
+      </div>
+      <div class="portfolio-page__stat">
+        <span class="portfolio-page__stat-label">Current Value</span>
+        <span class="portfolio-page__stat-value">₹{{ r.summary.totalCurrentValue | number: '1.2-2' }}</span>
+      </div>
+      <div class="portfolio-page__stat">
+        <span class="portfolio-page__stat-label">Gain / Loss</span>
+        <span
+          class="portfolio-page__stat-value"
+          [class.positive]="r.summary.totalGainLoss >= 0"
+          [class.negative]="r.summary.totalGainLoss < 0"
+        >
+          {{ r.summary.totalGainLoss >= 0 ? '+' : '-' }}₹{{ abs(r.summary.totalGainLoss) | number: '1.2-2' }}
+          ({{ r.summary.totalGainLossPct >= 0 ? '+' : '' }}{{ r.summary.totalGainLossPct | number: '1.2-2' }}%)
+        </span>
+      </div>
+      @if (xirr(); as x) {
+        @if (x.available) {
+          <div class="portfolio-page__stat">
+            <span class="portfolio-page__stat-label">XIRR</span>
+            <span
+              class="portfolio-page__stat-value"
+              [class.positive]="(x.xirrPct ?? 0) >= 0"
+              [class.negative]="(x.xirrPct ?? 0) < 0"
+            >
+              {{ x.xirrPct != null ? (x.xirrPct | number: '1.2-2') + '%' : 'N/A' }}
+            </span>
+          </div>
+        }
+      }
+    </div>
+  }
+
+  <div class="portfolio-page__add">
+    <h2>Add a Holding</h2>
+    <div class="portfolio-page__mode-tabs">
+      <button type="button" [class.active]="addMode() === 'lumpsum'" (click)="setAddMode('lumpsum')">Lumpsum</button>
+      <button type="button" [class.active]="addMode() === 'sip'" (click)="setAddMode('sip')">SIP (Monthly)</button>
+    </div>
+
+    <div class="portfolio-page__add-form">
+      <div class="portfolio-page__add-fund">
+        @if (selectedScheme(); as s) {
+          <span class="portfolio-page__selected-fund">
+            {{ s.schemeName }}
+            <button type="button" (click)="clearSelectedFund()" aria-label="Change fund">×</button>
+          </span>
+        } @else {
+          <app-fund-search [clearOnSelect]="true" (fundSelected)="onFundSelected($event)" />
+        }
+      </div>
+
+      @if (addMode() === 'lumpsum') {
+        <label>
+          Amount Invested (₹)
+          <input type="number" min="1" step="0.01" [(ngModel)]="investedAmount" placeholder="10000" />
+        </label>
+        <label>
+          Purchase Date
+          <input type="date" [(ngModel)]="purchaseDate" [max]="today" />
+        </label>
+        <button
+          type="button"
+          class="portfolio-page__add-button"
+          [disabled]="!selectedScheme() || !investedAmount || !purchaseDate || adding()"
+          (click)="submitAdd()"
+        >
+          {{ adding() ? 'Adding…' : 'Add Holding' }}
+        </button>
+      } @else {
+        <label>
+          Monthly Amount (₹)
+          <input type="number" min="1" step="0.01" [(ngModel)]="sipAmount" placeholder="5000" />
+        </label>
+        <label>
+          Start Date
+          <input type="date" [(ngModel)]="sipStartDate" [max]="today" />
+        </label>
+        <label>
+          Day of Month
+          <input type="number" min="1" max="28" [(ngModel)]="sipDayOfMonth" />
+        </label>
+        <button
+          type="button"
+          class="portfolio-page__add-button"
+          [disabled]="!selectedScheme() || !sipAmount || !sipStartDate || adding()"
+          (click)="submitAddSip()"
+        >
+          {{ adding() ? 'Adding…' : 'Add SIP' }}
+        </button>
+      }
+    </div>
+    @if (addMode() === 'sip') {
+      <p class="portfolio-page__sip-hint">
+        Creates one lot per month from the start date to today, each priced at that fund's actual historical NAV —
+        exactly as if you'd really been investing monthly.
+      </p>
+    }
+    @if (addError()) {
+      <p class="portfolio-page__error">{{ addError() }}</p>
+    }
+    @if (addNote()) {
+      <p class="portfolio-page__note">{{ addNote() }}</p>
+    }
+  </div>
+
+  @if (loading()) {
+    <app-spinner />
+  } @else if (errorMessage()) {
+    <p class="portfolio-page__status portfolio-page__status--error">{{ errorMessage() }}</p>
+  } @else if (result(); as r) {
+    @if (r.holdings.length === 0) {
+      <p class="portfolio-page__status">No holdings yet — add your first fund above.</p>
+    } @else {
+      <div class="portfolio-page__toolbar">
+        <app-table-export-buttons [target]="exportTarget" filenameBase="portfolio-holdings" />
+      </div>
+      <div class="portfolio-page__card">
+        <table #exportTarget class="portfolio-table">
+          <thead>
+            <tr>
+              <th>Fund</th>
+              <th class="num">Invested</th>
+              <th>Purchase Date</th>
+              <th class="num">Purchase NAV</th>
+              <th class="num">Units</th>
+              <th class="num">Current NAV</th>
+              <th class="num">Current Value</th>
+              <th class="num">Gain / Loss</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (h of r.holdings; track h.id) {
+              <tr>
+                <td>{{ h.schemeName }}</td>
+                <td class="num">₹{{ h.investedAmount | number: '1.2-2' }}</td>
+                <td>{{ h.purchaseDate | date: 'mediumDate' }}</td>
+                <td class="num">{{ h.purchaseNav | number: '1.2-2' }}</td>
+                <td class="num">{{ h.units | number: '1.3-3' }}</td>
+                <td class="num">{{ h.currentNav != null ? (h.currentNav | number: '1.2-2') : '—' }}</td>
+                <td class="num">{{ h.currentValue != null ? '₹' + (h.currentValue | number: '1.2-2') : '—' }}</td>
+                <td class="num" [class.positive]="(h.gainLoss ?? 0) >= 0" [class.negative]="(h.gainLoss ?? 0) < 0">
+                  @if (h.gainLoss != null) {
+                    {{ h.gainLoss >= 0 ? '+' : '-' }}₹{{ abs(h.gainLoss) | number: '1.2-2' }} ({{ h.gainLossPct! >= 0 ? '+' : '' }}{{ h.gainLossPct | number: '1.2-2' }}%)
+                  } @else {
+                    —
+                  }
+                </td>
+                <td>
+                  <button type="button" class="portfolio-table__remove" (click)="removeHolding(h.id)" aria-label="Remove holding">×</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+
+  @if (history(); as h) {
+    @if (h.available) {
+      <div class="portfolio-page__card">
+        <h2>Portfolio vs. Nifty 50</h2>
+        <p class="portfolio-page__hint">
+          Simulates investing the same amounts on the same dates into Nifty 50 instead — a fair comparison since your
+          real money went in at different times, not all at once.
+        </p>
+        <div class="portfolio-page__chart">
+          <canvas baseChart [data]="chartData" [options]="chartOptions" type="line"></canvas>
+        </div>
+      </div>
+    }
+  }
+
+  @if (allocation(); as a) {
+    @if (a.available) {
+      <div class="portfolio-page__card">
+        <h2>Category Allocation</h2>
+        @for (entry of a.allocation; track entry.category) {
+          <div class="portfolio-page__bar-row">
+            <span class="portfolio-page__bar-label">{{ entry.category }}</span>
+            <div class="portfolio-page__bar-track">
+              <div class="portfolio-page__bar-fill" [style.width.%]="(entry.pct / maxAllocationPct(a.allocation)) * 100"></div>
+            </div>
+            <span class="portfolio-page__bar-value">{{ entry.pct | number: '1.1-1' }}%</span>
+          </div>
+        }
+      </div>
+    }
+  }
+</section>

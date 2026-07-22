@@ -1,0 +1,117 @@
+:root {
+  // Brand
+  --color-primary: #2451c4;
+  --color-primary-dark: #1a3a94;
+  --color-primary-light: #eef1ff;
+  --color-primary-soft: #dbe4ff;
+
+  // Semantic
+  --color-success: #15803d;
+  --color-success-light: #ecfdf3;
+  --color-success-soft: #d6f5e0;
+  --color-danger: #b91c1c;
+  --color-danger-light: #fef2f2;
+  --color-danger-soft: #fbdada;
+  --color-warning: #b45309;
+  --color-warning-light: #fffbeb;
+  --color-warning-soft: #fde9c2;
+
+  // Neutrals / surfaces
+  --color-text: #14161a;
+  --color-text-secondary: #565f6d;
+  --color-text-muted: #8891a0;
+  --color-border: #e4e7ee;
+  --color-border-strong: #cdd3de;
+  --color-bg: #f6f7fb;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f1f3f9;
+
+  // Elevation
+  --shadow-sm: 0 1px 2px rgba(20, 24, 41, 0.06);
+  --shadow-md: 0 4px 14px rgba(20, 24, 41, 0.08);
+  --shadow-lg: 0 10px 28px rgba(20, 24, 41, 0.12);
+
+  // Shape
+  --radius-sm: 7px;
+  --radius-md: 11px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  background-image:
+    radial-gradient(at 12% 8%, rgba(36, 81, 196, 0.12) 0px, transparent 55%),
+    radial-gradient(at 88% 0%, rgba(56, 189, 248, 0.14) 0px, transparent 50%),
+    radial-gradient(at 92% 55%, rgba(217, 70, 160, 0.08) 0px, transparent 50%),
+    radial-gradient(at 8% 60%, rgba(21, 128, 61, 0.09) 0px, transparent 50%),
+    radial-gradient(at 50% 100%, rgba(180, 83, 9, 0.07) 0px, transparent 55%);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  background-size: cover;
+  min-height: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.01em;
+  color: var(--color-text);
+}
+
+// A small brand-gradient accent bar in front of every page's main title —
+// a low-effort, consistent touch of color/identity across otherwise
+// text-heavy pages, without altering the text itself or competing with it.
+h1 {
+  position: relative;
+  padding-left: 1rem;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.12em;
+    bottom: 0.16em;
+    width: 5px;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(180deg, var(--color-primary), #38bdf8);
+  }
+}
+
+a {
+  color: inherit;
+}
+
+select {
+  padding: 0.4rem 0.6rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.85rem;
+  font-family: inherit;
+}
+
+button {
+  font-family: inherit;
+}
+
+::selection {
+  background: var(--color-primary-soft);
+}

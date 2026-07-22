@@ -1,0 +1,175 @@
+<section class="test-portfolio-page">
+  <h1>Test Portfolio</h1>
+  <p class="test-portfolio-page__subtitle">
+    Build a hypothetical portfolio and run it through three scenarios — Rise, Flat, and Correction — derived from
+    10 years of real Nifty 50 rolling 3-year returns, projected onto your funds using their own historical
+    alpha/beta. This is a historical-pattern scenario tool, <strong>not a prediction</strong> of actual future
+    performance — nobody can predict markets, and past performance never guarantees future results.
+  </p>
+
+  @if (editingId() == null) {
+    <button type="button" class="test-portfolio-page__new-button" (click)="startCreate()">+ New Test Portfolio</button>
+  }
+
+  @if (editingId() != null) {
+    <div class="test-portfolio-page__form-card">
+      <h2>{{ editingId() === 'new' ? 'New Test Portfolio' : 'Edit Test Portfolio' }}</h2>
+      <label class="test-portfolio-page__name-label">
+        Name
+        <input type="text" [(ngModel)]="formName" placeholder="e.g. Aggressive Growth Test" />
+      </label>
+
+      <app-fund-search [clearOnSelect]="true" (fundSelected)="onFundSelected($event)" />
+
+      @if (formHoldings().length > 0) {
+        <table class="test-portfolio-form-table">
+          <thead>
+            <tr>
+              <th>Fund</th>
+              <th class="num">Amount (₹)</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (h of formHoldings(); track h.schemeCode) {
+              <tr>
+                <td>{{ h.schemeName }}</td>
+                <td class="num"><input type="number" min="1" step="1000" [(ngModel)]="h.amount" /></td>
+                <td>
+                  <button type="button" class="test-portfolio-form-table__remove" (click)="removeFormHolding(h.schemeCode)" aria-label="Remove fund">×</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <p class="test-portfolio-page__total">Total: ₹{{ totalAmount(formHoldings()) | number: '1.0-0' }}</p>
+      }
+
+      @if (saveError()) {
+        <p class="test-portfolio-page__error">{{ saveError() }}</p>
+      }
+
+      <div class="test-portfolio-page__form-actions">
+        <button type="button" class="test-portfolio-page__save-button" [disabled]="!formName.trim() || formHoldings().length === 0 || saving()" (click)="saveForm()">
+          {{ saving() ? 'Saving…' : 'Save' }}
+        </button>
+        <button type="button" class="test-portfolio-page__cancel-button" (click)="cancelEdit()">Cancel</button>
+      </div>
+    </div>
+  }
+
+  @if (loading()) {
+    <app-spinner />
+  } @else if (errorMessage()) {
+    <p class="test-portfolio-page__status test-portfolio-page__status--error">{{ errorMessage() }}</p>
+  } @else if (portfolios().length === 0 && editingId() == null) {
+    <p class="test-portfolio-page__status">No test portfolios yet — create one above.</p>
+  }
+
+  @for (p of portfolios(); track p._id) {
+    <div class="test-portfolio-page__card">
+      <div class="test-portfolio-page__card-header">
+        <div>
+          <h3>{{ p.name }}</h3>
+          <p class="test-portfolio-page__card-meta">
+            {{ p.holdings.length }} fund{{ p.holdings.length === 1 ? '' : 's' }} · ₹{{ totalAmount(p.holdings) | number: '1.0-0' }} total ·
+            updated {{ p.updatedAt | date: 'mediumDate' }}
+          </p>
+        </div>
+        <div class="test-portfolio-page__card-actions">
+          <button type="button" (click)="runPredict(p._id)" [disabled]="predicting() && activePredictionId() === p._id">
+            {{ predicting() && activePredictionId() === p._id ? 'Predicting…' : 'Predict' }}
+          </button>
+          <button type="button" (click)="startEdit(p)">Edit</button>
+          <button type="button" class="test-portfolio-page__delete-button" (click)="deletePortfolio(p._id)">Delete</button>
+        </div>
+      </div>
+
+      @if (activePredictionId() === p._id && prediction(); as pred) {
+        @if (pred.available) {
+          <div class="test-portfolio-page__prediction">
+            <p class="test-portfolio-page__scenario-basis">
+              Nifty 50 scenario basis ({{ pred.niftyScenarios.lookbackYears }}y lookback, {{ pred.niftyScenarios.sampleCount }} rolling
+              3Y windows): Rise {{ pred.niftyScenarios.annualizedReturnPct.rise | number: '1.1-1' }}%/yr · Flat
+              {{ pred.niftyScenarios.annualizedReturnPct.flat | number: '1.1-1' }}%/yr · Correction
+              {{ pred.niftyScenarios.annualizedReturnPct.correction | number: '1.1-1' }}%/yr (annualized).
+            </p>
+
+            <div class="test-portfolio-page__toolbar">
+              <app-table-export-buttons [target]="predictionExportTarget" [filenameBase]="'test-portfolio-prediction-' + p.name" />
+            </div>
+            <div class="test-portfolio-page__scroll">
+              <table #predictionExportTarget class="test-portfolio-prediction-table">
+                <thead>
+                  <tr>
+                    <th>Scenario</th>
+                    @for (hz of horizonKeys; track hz) {
+                      <th class="num">{{ horizonLabels[hz] }}</th>
+                    }
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (sc of scenarioKeys; track sc) {
+                    <tr [class]="'scenario-row--' + sc">
+                      <td class="scenario-label">{{ scenarioLabels[sc] }}</td>
+                      @for (hz of horizonKeys; track hz) {
+                        <td class="num">
+                          <div class="test-portfolio-prediction-cell">
+                            <span class="test-portfolio-prediction-cell__value">₹{{ pred.portfolio[sc].byHorizon[hz].projectedValue | number: '1.0-0' }}</span>
+                            <span
+                              class="test-portfolio-prediction-cell__gain"
+                              [class.positive]="pred.portfolio[sc].byHorizon[hz].gainLoss >= 0"
+                              [class.negative]="pred.portfolio[sc].byHorizon[hz].gainLoss < 0"
+                            >
+                              {{ pred.portfolio[sc].byHorizon[hz].gainLoss >= 0 ? '+' : '' }}{{ pred.portfolio[sc].byHorizon[hz].gainLossPct | number: '1.1-1' }}%
+                            </span>
+                          </div>
+                        </td>
+                      }
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+
+            <details class="test-portfolio-page__fund-detail">
+              <summary>Per-fund assumptions (historical 1Y alpha/beta)</summary>
+              <div class="test-portfolio-page__toolbar">
+                <app-table-export-buttons [target]="fundExportTarget" [filenameBase]="'test-portfolio-fund-assumptions-' + p.name" />
+              </div>
+              <table #fundExportTarget class="test-portfolio-fund-table">
+                <thead>
+                  <tr>
+                    <th>Fund</th>
+                    <th class="num">Amount</th>
+                    <th class="num">Beta</th>
+                    <th class="num">Alpha</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (h of pred.holdings; track h.schemeCode) {
+                    <tr>
+                      <td>
+                        {{ h.schemeName }}
+                        @if (h.usedFallback) {
+                          <span class="test-portfolio-page__fallback-tag" title="No 1Y analytics snapshot yet for this fund — assumed beta 1 / alpha 0 (moves like the market)">assumed</span>
+                        }
+                      </td>
+                      <td class="num">₹{{ h.amount | number: '1.0-0' }}</td>
+                      <td class="num">{{ h.beta | number: '1.2-2' }}</td>
+                      <td class="num">{{ h.alpha | number: '1.2-2' }}%</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </details>
+          </div>
+        } @else {
+          <p class="test-portfolio-page__status">Not enough Nifty 50 history yet to build scenarios.</p>
+        }
+      } @else if (activePredictionId() === p._id && predicting()) {
+        <p class="test-portfolio-page__status">Running scenarios...</p>
+      }
+    </div>
+  }
+</section>

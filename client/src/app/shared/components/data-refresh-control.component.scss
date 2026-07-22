@@ -1,0 +1,66 @@
+.data-refresh {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.78rem;
+}
+
+// Renders in the (colored) header bar — on-dark-background palette.
+.data-refresh__status {
+  color: rgba(255, 255, 255, 0.82);
+  white-space: nowrap;
+
+  &--busy {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: #fff;
+    font-weight: 600;
+  }
+}
+
+.data-refresh__spinner {
+  width: 11px;
+  height: 11px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  display: inline-block;
+  animation: data-refresh-spin 0.7s linear infinite;
+}
+
+@keyframes data-refresh-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.data-refresh__button {
+  padding: 0.36rem 0.85rem;
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+
+  &:hover:not(:disabled) {
+    background: #fff;
+    border-color: #fff;
+    color: var(--color-primary);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+}
+
+.data-refresh__error {
+  color: var(--color-danger);
+}

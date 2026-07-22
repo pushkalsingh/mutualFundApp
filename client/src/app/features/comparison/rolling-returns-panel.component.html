@@ -1,0 +1,58 @@
+<div class="rolling-panel">
+  <div class="rolling-panel__header">
+    <h3>Rolling Returns</h3>
+    <div class="rolling-panel__tabs">
+      @for (w of windows; track w.key) {
+        <button type="button" [class.active]="window() === w.key" (click)="onWindowChange(w.key)">{{ w.label }}</button>
+      }
+    </div>
+  </div>
+
+  @if (loading()) {
+    <app-spinner />
+  } @else if (data(); as d) {
+    @if (d.available) {
+      <p class="rolling-panel__subtitle">
+        {{ d.count }} overlapping {{ d.window }} holding periods swept across this fund's full NAV history — shows how
+        consistent returns have been regardless of when you'd invested, not just a single point-to-point number.
+      </p>
+      <div class="rolling-panel__stats">
+        <div class="rolling-panel__stat">
+          <span class="rolling-panel__stat-label">Average</span>
+          <span class="rolling-panel__stat-value">{{ d.avgReturnPct | number: '1.2-2' }}%</span>
+        </div>
+        <div class="rolling-panel__stat">
+          <span class="rolling-panel__stat-label">Median</span>
+          <span class="rolling-panel__stat-value">{{ d.medianReturnPct | number: '1.2-2' }}%</span>
+        </div>
+        <div class="rolling-panel__stat">
+          <span class="rolling-panel__stat-label">Min</span>
+          <span class="rolling-panel__stat-value negative">{{ d.minReturnPct | number: '1.2-2' }}%</span>
+        </div>
+        <div class="rolling-panel__stat">
+          <span class="rolling-panel__stat-label">Max</span>
+          <span class="rolling-panel__stat-value positive">{{ d.maxReturnPct | number: '1.2-2' }}%</span>
+        </div>
+        <div class="rolling-panel__stat">
+          <span class="rolling-panel__stat-label">Std Dev</span>
+          <span class="rolling-panel__stat-value">{{ d.stdDevPct | number: '1.2-2' }}%</span>
+        </div>
+        <div class="rolling-panel__stat">
+          <span class="rolling-panel__stat-label">% Periods Positive</span>
+          <span class="rolling-panel__stat-value">{{ d.pctPositive | number: '1.0-0' }}%</span>
+        </div>
+        @if (d.pctBeatBenchmark != null) {
+          <div class="rolling-panel__stat">
+            <span class="rolling-panel__stat-label">% Beat Nifty 50</span>
+            <span class="rolling-panel__stat-value">{{ d.pctBeatBenchmark | number: '1.0-0' }}%</span>
+          </div>
+        }
+      </div>
+      <div class="rolling-panel__chart">
+        <canvas baseChart [data]="chartData" [options]="chartOptions" type="bar"></canvas>
+      </div>
+    } @else {
+      <p class="rolling-panel__status">Not enough NAV history yet for a {{ d.window }} rolling-return distribution.</p>
+    }
+  }
+</div>

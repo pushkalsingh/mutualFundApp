@@ -1,0 +1,83 @@
+<section class="sector-page">
+  <h1>Sector-wise Performance</h1>
+  <p class="sector-page__subtitle">
+    Pick a fund category to see its Top 10 Corrected, Top 10 Risen, and Top 10 Following Market funds
+    against Nifty 50, all in one place.
+  </p>
+
+  <div class="sector-page__controls">
+    <label class="sector-page__select-label">
+      Sector:
+      <select [ngModel]="selectedCategory()" (ngModelChange)="onCategoryChange($event)">
+        <option value="">Select a sector…</option>
+        @for (cat of categories; track cat) {
+          <option [value]="cat">{{ cat }}</option>
+        }
+      </select>
+    </label>
+
+    <div class="sector-page__period-tabs">
+      @for (p of periods; track p.key) {
+        <button type="button" class="sector-page__period" [class.active]="period() === p.key" (click)="onPeriodChange(p.key)">
+          {{ p.label }}
+        </button>
+      }
+    </div>
+
+    <label class="sector-page__select-label">
+      Min AUM (₹ Cr):
+      <input type="number" min="0" step="100" placeholder="Any" [(ngModel)]="minAum" (ngModelChange)="onMinAumChange()" />
+    </label>
+  </div>
+
+  @if (loading()) {
+    <app-spinner />
+  } @else if (!selectedCategory()) {
+    <p class="sector-page__status">Select a sector above to see its leaderboards.</p>
+  } @else {
+    @if (corrected(); as c) {
+      <p class="sector-page__asof">
+        As of {{ c.asOf | date: 'mediumDate' }} · Nifty 50 {{ c.period }} Return: {{ c.niftyReturnPct | number: '1.2-2' }}%
+      </p>
+    }
+
+    <div class="sector-page__tabs">
+      @for (tab of tabs; track tab.kind) {
+        <button type="button" class="sector-page__tab" [class.active]="activeTab() === tab.kind" (click)="setActiveTab(tab.kind)">
+          {{ tab.label }}
+        </button>
+      }
+    </div>
+
+    @if (activeTab() === 'corrected') {
+      <div class="sector-page__block">
+        <h2>Top 10 Corrected — {{ selectedCategory() }}</h2>
+        @if (corrected(); as r) {
+          <div class="sector-page__card">
+            <app-leaderboard-table [rows]="r.rows" [periodLabel]="r.period" [kind]="r.kind" />
+          </div>
+        }
+      </div>
+    } @else if (activeTab() === 'risen') {
+      <div class="sector-page__block">
+        <h2>Top 10 Risen — {{ selectedCategory() }}</h2>
+        @if (risen(); as r) {
+          <div class="sector-page__card">
+            <app-leaderboard-table [rows]="r.rows" [showBeatNifty]="true" [periodLabel]="r.period" [kind]="r.kind" />
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="sector-page__block">
+        <h2>Top 10 Following Market — {{ selectedCategory() }}</h2>
+        @if (followingMarket(); as r) {
+          <div class="sector-page__card">
+            <app-leaderboard-table [rows]="r.rows" [periodLabel]="r.period" [kind]="r.kind" />
+          </div>
+        }
+      </div>
+    }
+
+    <app-affiliate-cta variant="compact" />
+  }
+</section>

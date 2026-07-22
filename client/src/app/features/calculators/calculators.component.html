@@ -1,0 +1,210 @@
+<section class="calculators-page">
+  <h1>Cost &amp; Turnover Calculators</h1>
+  <p class="calculators-page__subtitle">
+    These are illustrative "plug in your own assumptions" tools, not calculations on a specific real fund — Direct
+    vs. Regular expense ratios and portfolio turnover ratios aren't published in any free/structured data feed
+    (they live in per-AMC factsheet PDFs), so rather than fabricate fund-specific numbers, adjust the assumptions
+    below to match a real scheme's disclosed figures if you have them.
+  </p>
+
+  <div class="calculators-page__card">
+    <h2>Direct vs. Regular Plan: TER Cost Impact</h2>
+    <p class="calculators-page__note">
+      Total Expense Ratio (TER) compounds every year — even a ~1% gap between Direct and Regular plans erodes a
+      meaningful chunk of long-term wealth.
+    </p>
+    <div class="calculators-page__form">
+      <label>
+        Investment amount (₹)
+        <input type="number" min="0" step="10000" [(ngModel)]="investmentAmount" name="investmentAmount" />
+      </label>
+      <label>
+        Duration (years)
+        <input type="number" min="1" max="40" [(ngModel)]="years" name="years" />
+      </label>
+      <label>
+        Assumed gross annual return (%)
+        <input type="number" step="0.1" [(ngModel)]="expectedGrossReturnPct" name="expectedGrossReturnPct" />
+      </label>
+      <label>
+        Direct plan TER (%)
+        <input type="number" step="0.05" [(ngModel)]="directTerPct" name="directTerPct" />
+      </label>
+      <label>
+        Regular plan TER (%)
+        <input type="number" step="0.05" [(ngModel)]="regularTerPct" name="regularTerPct" />
+      </label>
+    </div>
+
+    <div class="calculators-page__stats">
+      <div class="calculators-page__stat">
+        <span class="calculators-page__stat-label">Direct Plan Value</span>
+        <span class="calculators-page__stat-value">
+          ₹{{ directFutureValue | number: '1.0-0' }}
+          <span class="calculators-page__stat-subvalue calculators-page__stat-value--positive">(+{{ directReturnPct | number: '1.1-1' }}%)</span>
+        </span>
+      </div>
+      <div class="calculators-page__stat">
+        <span class="calculators-page__stat-label">Regular Plan Value</span>
+        <span class="calculators-page__stat-value">
+          ₹{{ regularFutureValue | number: '1.0-0' }}
+          <span class="calculators-page__stat-subvalue calculators-page__stat-value--positive">(+{{ regularReturnPct | number: '1.1-1' }}%)</span>
+        </span>
+      </div>
+      <div class="calculators-page__stat">
+        <span class="calculators-page__stat-label">Wealth Erosion</span>
+        <span class="calculators-page__stat-value calculators-page__stat-value--negative">
+          ₹{{ wealthErosion | number: '1.0-0' }} ({{ wealthErosionPct | number: '1.1-1' }}%)
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="calculators-page__card">
+    <h2>Portfolio Turnover Ratio: Cost &amp; Holding Period Impact</h2>
+    <p class="calculators-page__note">
+      A fund's turnover ratio is the % of its portfolio bought/sold over a year. Higher turnover means more
+      transaction costs (brokerage, STT, impact cost) drag on returns, and shorter average holding periods.
+    </p>
+    <div class="calculators-page__form">
+      <label>
+        Assumed annual turnover ratio (%)
+        <input type="number" min="0" max="500" step="5" [(ngModel)]="turnoverRatioPct" name="turnoverRatioPct" />
+      </label>
+      <label>
+        Assumed round-trip transaction cost (%)
+        <input type="number" min="0" step="0.05" [(ngModel)]="roundTripCostPct" name="roundTripCostPct" />
+      </label>
+    </div>
+
+    <div class="calculators-page__stats">
+      <div class="calculators-page__stat">
+        <span class="calculators-page__stat-label">Implied Avg. Holding Period</span>
+        <span class="calculators-page__stat-value">
+          {{ avgHoldingPeriodYears != null ? (avgHoldingPeriodYears | number: '1.1-1') + ' years' : 'N/A' }}
+        </span>
+      </div>
+      <div class="calculators-page__stat">
+        <span class="calculators-page__stat-label">Est. Annual Cost Drag (Turnover Only)</span>
+        <span class="calculators-page__stat-value calculators-page__stat-value--negative">
+          {{ annualCostDragPct | number: '1.2-2' }}%
+        </span>
+      </div>
+      <div class="calculators-page__stat">
+        <span class="calculators-page__stat-label">Total Annual Cost vs. Direct Plan</span>
+        <span class="calculators-page__stat-value calculators-page__stat-value--negative">
+          {{ directTotalAnnualCostPct | number: '1.2-2' }}%
+        </span>
+      </div>
+      <div class="calculators-page__stat">
+        <span class="calculators-page__stat-label">Total Annual Cost vs. Regular Plan</span>
+        <span class="calculators-page__stat-value calculators-page__stat-value--negative">
+          {{ regularTotalAnnualCostPct | number: '1.2-2' }}%
+        </span>
+      </div>
+    </div>
+    <p class="calculators-page__note">
+      Total annual cost combines this fund's turnover-driven transaction cost drag above with the Direct/Regular
+      TER assumptions from the calculator above (adjust those inputs to change these figures).
+    </p>
+  </div>
+
+  <div class="calculators-page__card">
+    <h2>Investment Growth Projection</h2>
+    <p class="calculators-page__note">
+      Projects a one-time or recurring investment forward under three illustrative annual return scenarios — Rise,
+      Average (Following Market), and Correction — across common investment horizons. Purely assumption-driven, not
+      tied to any specific real fund; adjust the return rates to match your own expectations or a fund's disclosed
+      history.
+    </p>
+
+    <div class="calculators-page__mode-tabs">
+      <button type="button" [class.active]="growthInvestmentType === 'lumpsum'" (click)="setGrowthInvestmentType('lumpsum')">One-time (Lumpsum)</button>
+      <button type="button" [class.active]="growthInvestmentType === 'monthly'" (click)="setGrowthInvestmentType('monthly')">Monthly Investment (SIP)</button>
+      <button type="button" [class.active]="growthInvestmentType === 'annual'" (click)="setGrowthInvestmentType('annual')">Annual Investment</button>
+    </div>
+
+    <div class="calculators-page__form">
+      <label>
+        {{
+          growthInvestmentType === 'lumpsum'
+            ? 'Investment amount (₹)'
+            : growthInvestmentType === 'monthly'
+              ? 'Monthly investment (₹)'
+              : 'Annual investment (₹)'
+        }}
+        <input type="number" min="0" step="500" [(ngModel)]="growthAmount" name="growthAmount" />
+      </label>
+      <label>
+        Assumed Rise return (%/yr)
+        <input type="number" step="0.5" [(ngModel)]="growthRiseReturnPct" name="growthRiseReturnPct" />
+      </label>
+      <label>
+        Assumed Average / Following Market return (%/yr)
+        <input type="number" step="0.5" [(ngModel)]="growthAverageReturnPct" name="growthAverageReturnPct" />
+      </label>
+      <label>
+        Assumed Correction return (%/yr)
+        <input type="number" step="0.5" [(ngModel)]="growthCorrectionReturnPct" name="growthCorrectionReturnPct" />
+      </label>
+      <label>
+        Custom horizon (years, optional)
+        <input type="number" min="1" max="50" step="1" [(ngModel)]="growthCustomYears" name="growthCustomYears" placeholder="e.g. 12" />
+      </label>
+    </div>
+
+    <div class="calculators-page__toolbar">
+      <app-table-export-buttons [target]="growthExportTarget" filenameBase="investment-growth-projection" />
+    </div>
+    <div class="calculators-page__scroll">
+      <table #growthExportTarget class="calculators-growth-table">
+        <thead>
+          <tr>
+            <th>Horizon</th>
+            <th class="num">Total Invested</th>
+            <th class="num">Rise</th>
+            <th class="num">Average / Following Market</th>
+            <th class="num">Correction</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of growthRows; track row.years) {
+            <tr [class.calculators-growth-table__custom-row]="row.years === growthCustomYears">
+              <td>
+                {{ row.years }} Years
+                @if (row.years === growthCustomYears) {
+                  <span class="calculators-growth-table__custom-tag">custom</span>
+                }
+              </td>
+              <td class="num">₹{{ row.totalInvested | number: '1.0-0' }}</td>
+              <td class="num">
+                <div class="calculators-growth-cell">
+                  <span class="calculators-growth-cell__value">₹{{ row.rise.futureValue | number: '1.0-0' }}</span>
+                  <span class="calculators-growth-cell__gain" [class.positive]="row.rise.gainLoss >= 0" [class.negative]="row.rise.gainLoss < 0">
+                    {{ row.rise.gainLoss >= 0 ? '+' : '' }}₹{{ row.rise.gainLoss | number: '1.0-0' }} ({{ row.rise.gainLossPct >= 0 ? '+' : '' }}{{ row.rise.gainLossPct | number: '1.1-1' }}%)
+                  </span>
+                </div>
+              </td>
+              <td class="num">
+                <div class="calculators-growth-cell">
+                  <span class="calculators-growth-cell__value">₹{{ row.average.futureValue | number: '1.0-0' }}</span>
+                  <span class="calculators-growth-cell__gain" [class.positive]="row.average.gainLoss >= 0" [class.negative]="row.average.gainLoss < 0">
+                    {{ row.average.gainLoss >= 0 ? '+' : '' }}₹{{ row.average.gainLoss | number: '1.0-0' }} ({{ row.average.gainLossPct >= 0 ? '+' : '' }}{{ row.average.gainLossPct | number: '1.1-1' }}%)
+                  </span>
+                </div>
+              </td>
+              <td class="num">
+                <div class="calculators-growth-cell">
+                  <span class="calculators-growth-cell__value">₹{{ row.correction.futureValue | number: '1.0-0' }}</span>
+                  <span class="calculators-growth-cell__gain" [class.positive]="row.correction.gainLoss >= 0" [class.negative]="row.correction.gainLoss < 0">
+                    {{ row.correction.gainLoss >= 0 ? '+' : '' }}₹{{ row.correction.gainLoss | number: '1.0-0' }} ({{ row.correction.gainLossPct >= 0 ? '+' : '' }}{{ row.correction.gainLossPct | number: '1.1-1' }}%)
+                  </span>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>

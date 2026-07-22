@@ -1,0 +1,64 @@
+<section class="watchlist-page">
+  <h1>My Watchlist</h1>
+  <p class="watchlist-page__subtitle">Track funds you're considering without adding them as actual holdings.</p>
+
+  <div class="watchlist-page__add">
+    <app-fund-search [clearOnSelect]="true" (fundSelected)="onFundSelected($event)" />
+    @if (adding()) {
+      <p class="watchlist-page__status">Adding...</p>
+    }
+    @if (addError()) {
+      <p class="watchlist-page__error">{{ addError() }}</p>
+    }
+  </div>
+
+  @if (loading()) {
+    <app-spinner />
+  } @else if (errorMessage()) {
+    <p class="watchlist-page__status watchlist-page__status--error">{{ errorMessage() }}</p>
+  } @else if (entries().length === 0) {
+    <p class="watchlist-page__status">Nothing on your watchlist yet — search for a fund above to add it.</p>
+  } @else {
+    <div class="watchlist-page__toolbar">
+      <app-table-export-buttons [target]="exportTarget" filenameBase="watchlist" />
+    </div>
+    <div class="watchlist-page__card">
+      <table #exportTarget class="watchlist-table">
+        <thead>
+          <tr>
+            <th>Fund</th>
+            <th>Category</th>
+            <th>AMC</th>
+            <th class="num">AUM (₹ Cr)</th>
+            <th class="num">{{ entries()[0].period }} Return</th>
+            <th class="num">Alpha</th>
+            <th class="num">Current NAV</th>
+            <th>Added</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (e of entries(); track e.schemeCode) {
+            <tr>
+              <td><a [routerLink]="['/compare', e.schemeCode]">{{ e.schemeName }}</a></td>
+              <td>{{ e.category ?? '—' }}</td>
+              <td>{{ e.amcName ?? '—' }}</td>
+              <td class="num">{{ e.aumCr != null ? (e.aumCr | number: '1.0-0') : '—' }}</td>
+              <td class="num" [class.positive]="(e.returnPct ?? 0) >= 0" [class.negative]="(e.returnPct ?? 0) < 0">
+                {{ e.returnPct != null ? (e.returnPct | number: '1.2-2') + '%' : '—' }}
+              </td>
+              <td class="num" [class.positive]="(e.alpha ?? 0) >= 0" [class.negative]="(e.alpha ?? 0) < 0">
+                {{ e.alpha != null ? (e.alpha | number: '1.2-2') + '%' : '—' }}
+              </td>
+              <td class="num">{{ e.currentNav != null ? (e.currentNav | number: '1.2-2') : '—' }}</td>
+              <td>{{ e.addedAt | date: 'mediumDate' }}</td>
+              <td>
+                <button type="button" class="watchlist-table__remove" (click)="remove(e.schemeCode)" aria-label="Remove from watchlist">×</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

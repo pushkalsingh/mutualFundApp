@@ -1,0 +1,90 @@
+<section class="comparison-page">
+  <h1>Fund vs Nifty 50 Comparison</h1>
+  <p class="comparison-page__subtitle">Add up to {{ maxFunds }} funds to compare their trends and analytics against Nifty 50.</p>
+
+  <app-fund-search [clearOnSelect]="true" (fundSelected)="onFundSelected($event)" />
+
+  <div class="comparison-page__period-tabs">
+    @for (p of periods; track p.key) {
+      <button type="button" class="comparison-page__period" [class.active]="period() === p.key" (click)="onPeriodChange(p.key)">
+        {{ p.label }}
+      </button>
+    }
+  </div>
+
+  @if (entries().length > 0) {
+    <div class="comparison-page__chips">
+      @for (e of entries(); track e.schemeCode) {
+        <span class="fund-chip" [style.borderColor]="e.color">
+          <span class="fund-chip__swatch" [style.background]="e.color"></span>
+          {{ e.schemeName }}
+          @if (e.error) {
+            <span class="fund-chip__error" [title]="e.error">⚠</span>
+          }
+          <button class="fund-chip__remove" (click)="removeFund(e.schemeCode)" aria-label="Remove fund">×</button>
+        </span>
+      }
+    </div>
+    @if (atMax) {
+      <p class="comparison-page__limit">Maximum of {{ maxFunds }} funds reached — remove one to add another.</p>
+    }
+  }
+
+  @if (hasAnyData) {
+    <div class="comparison-page__toolbar">
+      <div class="comparison-page__toggle">
+        <button [class.active]="viewMode() === 'absolute'" (click)="setViewMode('absolute')">Absolute Growth</button>
+        <button [class.active]="viewMode() === 'percent'" (click)="setViewMode('percent')">% Return</button>
+      </div>
+      <div class="comparison-page__exports">
+        <button (click)="exportCsv()">Export CSV</button>
+        <button (click)="exportPng()">Export PNG</button>
+      </div>
+    </div>
+
+    <div class="comparison-page__card">
+      <app-comparison-chart [funds]="chartFunds" [niftySeries]="niftySeries" [viewMode]="viewMode()" />
+    </div>
+
+    <div class="comparison-page__card">
+      <app-comparison-table [rows]="tableRows" [niftyReturnPct]="niftyReturnPct()" [periodLabel]="periodLabel" />
+    </div>
+
+    <div class="comparison-page__card">
+      <app-risk-metrics-table [rows]="tableRows" [periodLabel]="periodLabel" />
+    </div>
+
+    @if (entries().length >= 2) {
+      <div class="comparison-page__card">
+        <app-overlap-matrix [schemeCodes]="schemeCodes" />
+      </div>
+    }
+
+    @if (entries().length === 1) {
+      <div class="comparison-page__card">
+        <app-rolling-returns-panel [schemeCode]="entries()[0].schemeCode" />
+      </div>
+      <div class="comparison-page__card">
+        <app-sip-simulator-panel [schemeCode]="entries()[0].schemeCode" />
+      </div>
+      <div class="comparison-page__card">
+        <app-allocation-breakdown [schemeCode]="entries()[0].schemeCode" />
+      </div>
+      <div class="comparison-page__card">
+        <app-aum-trend-panel [schemeCode]="entries()[0].schemeCode" />
+      </div>
+    }
+
+    @if (singleFundHoldings(); as h) {
+      <div class="comparison-page__card">
+        <app-holdings-table [holdings]="h" />
+      </div>
+    }
+
+    <app-affiliate-cta />
+  } @else if (entries().length === 0) {
+    <p class="comparison-page__status">Search for a fund above to start comparing it against Nifty 50 (add up to {{ maxFunds }}).</p>
+  } @else {
+    <app-spinner />
+  }
+</section>

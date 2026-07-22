@@ -1,0 +1,59 @@
+<div class="sip-panel">
+  <h3>SIP &amp; XIRR Simulator</h3>
+  <p class="sip-panel__subtitle">
+    Simulates a recurring monthly investment using this fund's actual historical NAV on each installment date, then
+    solves the annualized XIRR across the whole cash-flow stream.
+  </p>
+
+  <div class="sip-panel__form">
+    <label>
+      Monthly amount (₹)
+      <input type="number" min="100" step="500" [(ngModel)]="amount" name="amount" />
+    </label>
+    <label>
+      Start date
+      <input type="date" [(ngModel)]="startDate" name="startDate" />
+    </label>
+    <label>
+      Day of month
+      <input type="number" min="1" max="28" [(ngModel)]="dayOfMonth" name="dayOfMonth" />
+    </label>
+    <button type="button" (click)="simulate()" [disabled]="loading()">{{ loading() ? 'Simulating...' : 'Simulate' }}</button>
+  </div>
+
+  @if (result(); as r) {
+    @if (r.available) {
+      <div class="sip-panel__stats">
+        <div class="sip-panel__stat">
+          <span class="sip-panel__stat-label">Installments</span>
+          <span class="sip-panel__stat-value">{{ r.installmentCount }}</span>
+        </div>
+        <div class="sip-panel__stat">
+          <span class="sip-panel__stat-label">Total Invested</span>
+          <span class="sip-panel__stat-value">₹{{ r.totalInvested | number: '1.0-0' }}</span>
+        </div>
+        <div class="sip-panel__stat">
+          <span class="sip-panel__stat-label">Current Value</span>
+          <span class="sip-panel__stat-value">₹{{ r.currentValue | number: '1.0-0' }}</span>
+        </div>
+        <div class="sip-panel__stat">
+          <span class="sip-panel__stat-label">Absolute Gain</span>
+          <span class="sip-panel__stat-value" [class.positive]="r.absoluteGainPct >= 0" [class.negative]="r.absoluteGainPct < 0">
+            {{ r.absoluteGainPct | number: '1.2-2' }}%
+          </span>
+        </div>
+        <div class="sip-panel__stat">
+          <span class="sip-panel__stat-label">XIRR</span>
+          <span class="sip-panel__stat-value sip-panel__stat-value--xirr" [class.positive]="(r.xirrPct ?? 0) >= 0" [class.negative]="(r.xirrPct ?? 0) < 0">
+            {{ r.xirrPct != null ? (r.xirrPct | number: '1.2-2') + '%' : 'N/A' }}
+          </span>
+        </div>
+      </div>
+      <p class="sip-panel__note">
+        {{ r.firstInstallmentDate.slice(0, 10) }} to {{ r.lastInstallmentDate.slice(0, 10) }}, as of {{ r.asOfDate.slice(0, 10) }}.
+      </p>
+    } @else {
+      <p class="sip-panel__status">Not enough NAV history for this fund/date range to simulate a SIP.</p>
+    }
+  }
+</div>

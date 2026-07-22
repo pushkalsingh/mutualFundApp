@@ -1,0 +1,126 @@
+h3 {
+  margin: 0 0 0.3rem;
+  font-size: 1rem;
+}
+
+h4 {
+  margin: 1.1rem 0 0.6rem;
+  font-size: 0.85rem;
+}
+
+.allocation__benchmark-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+
+  h4 {
+    margin: 0;
+  }
+}
+
+.allocation__subtitle,
+.allocation__disclaimer,
+.allocation__status {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+  margin: 0 0 0.6rem;
+  max-width: 75ch;
+}
+
+.allocation__columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+
+  @media (max-width: 700px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.allocation__bar-row {
+  display: grid;
+  grid-template-columns: 140px 1fr 55px;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.8rem;
+}
+
+.allocation__bar-label {
+  color: var(--color-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.allocation__bar-track {
+  height: 10px;
+  background: var(--color-surface-alt);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.allocation__bar-fill {
+  height: 100%;
+  background: var(--color-primary);
+  border-radius: var(--radius-pill);
+
+  &--cap {
+    background: #7c3aed;
+  }
+}
+
+.allocation__bar-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.allocation__scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  min-width: 480px;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+
+  th,
+  td {
+    padding: 0.5rem 0.7rem;
+    text-align: left;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  th {
+    font-weight: 700;
+    color: var(--color-text-secondary);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    background: var(--color-surface-alt);
+  }
+
+  .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+
+    &.positive {
+      color: var(--color-success);
+    }
+
+    &.negative {
+      color: var(--color-danger);
+    }
+  }
+
+  tbody tr:nth-child(even) {
+    background: var(--color-surface-alt);
+  }
+
+  tbody tr:hover {
+    background: var(--color-primary-light);
+  }
+}

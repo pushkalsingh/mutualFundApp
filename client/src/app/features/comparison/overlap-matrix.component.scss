@@ -1,0 +1,79 @@
+h3 {
+  margin: 0 0 0.3rem;
+  font-size: 1rem;
+}
+
+.overlap-matrix__subtitle {
+  font-size: 0.82rem;
+  color: var(--color-text-secondary);
+  margin: 0 0 1rem;
+  max-width: 75ch;
+}
+
+.overlap-matrix__status {
+  color: var(--color-text-secondary);
+}
+
+.overlap-matrix__toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0.5rem;
+}
+
+.overlap-matrix__scroll {
+  overflow-x: auto;
+}
+
+table {
+  border-collapse: collapse;
+  font-size: 0.85rem;
+
+  th,
+  td {
+    padding: 0.55rem 0.8rem;
+    border: 1px solid var(--color-border);
+    white-space: nowrap;
+    text-align: center;
+  }
+
+  thead th {
+    background: var(--color-surface-alt);
+    font-weight: 700;
+    color: var(--color-text-secondary);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+  }
+
+  tbody th {
+    text-align: left;
+    background: var(--color-surface-alt);
+    font-weight: 700;
+    color: var(--color-text-secondary);
+  }
+
+  td {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+}
+
+.overlap-high {
+  background: rgba(192, 57, 43, 0.16);
+  color: var(--color-danger);
+}
+
+.overlap-medium {
+  background: rgba(230, 162, 60, 0.16);
+  color: #b45309;
+}
+
+.overlap-low {
+  background: rgba(26, 127, 55, 0.1);
+  color: var(--color-success);
+}
+
+.overlap-matrix__common {
+  margin-top: 1rem;
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+}

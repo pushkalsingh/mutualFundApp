@@ -1,0 +1,16 @@
+@if (partner()?.enabled) {
+  <div class="affiliate-cta" [class.affiliate-cta--compact]="variant === 'compact'">
+    <div class="affiliate-cta__header">
+      <span class="affiliate-cta__tag">Sponsored</span>
+      <span class="affiliate-cta__text">Ready to act on this? Open a demat account with a broker below.</span>
+    </div>
+    <div class="affiliate-cta__brokers">
+      @for (broker of partner()!.brokers; track broker.key) {
+        <a class="affiliate-cta__broker-button" [href]="broker.url" target="_blank" rel="sponsored noopener">
+          {{ broker.name }}
+        </a>
+      }
+    </div>
+  </div>
+  <p class="affiliate-cta__disclosure">{{ partner()!.disclosure }}</p>
+}

@@ -1,0 +1,24 @@
+@if (meta(); as m) {
+  <div class="data-refresh">
+    @if (m.refreshing) {
+      <span class="data-refresh__status data-refresh__status--busy">
+        <span class="data-refresh__spinner"></span>
+        Updating data…
+      </span>
+    } @else {
+      <span class="data-refresh__status">
+        @if (m.seededAt) {
+          Data as of {{ m.seededAt | date: 'MMM d, h:mm a' }}
+        } @else {
+          No data loaded yet
+        }
+      </span>
+      <button class="data-refresh__button" (click)="refresh()" [disabled]="triggering()">
+        {{ triggering() ? 'Starting…' : 'Update to Latest Data' }}
+      </button>
+    }
+    @if (errorMessage()) {
+      <span class="data-refresh__error">{{ errorMessage() }}</span>
+    }
+  </div>
+}

@@ -1,0 +1,37 @@
+<div class="aum-panel">
+  <h3>AUM Trend</h3>
+  @if (loading()) {
+    <app-spinner />
+  } @else if (data(); as d) {
+    @if (d.available) {
+      <div class="aum-panel__stats">
+        <div class="aum-panel__stat">
+          <span class="aum-panel__stat-label">Current AUM</span>
+          <span class="aum-panel__stat-value">₹{{ d.latestAumCr | number: '1.0-0' }} Cr</span>
+        </div>
+        @if (d.changePct != null) {
+          <div class="aum-panel__stat">
+            <span class="aum-panel__stat-label">Change since {{ d.trackingSince.slice(0, 10) }}</span>
+            <span class="aum-panel__stat-value" [class.positive]="d.changePct >= 0" [class.negative]="d.changePct < 0">
+              {{ d.changePct >= 0 ? '+' : '' }}{{ d.changePct | number: '1.2-2' }}%
+            </span>
+          </div>
+        }
+      </div>
+
+      @if (d.points.length >= 2) {
+        <div class="aum-panel__chart">
+          <canvas baseChart [data]="chartData" [options]="chartOptions" type="line"></canvas>
+        </div>
+      } @else {
+        <p class="aum-panel__note">
+          We started tracking this fund's AUM on {{ d.trackingSince.slice(0, 10) }} — there's no free historical AUM
+          feed, so this builds up a real trend one data point per day as the app keeps running. Check back later for
+          a fuller trajectory.
+        </p>
+      }
+    } @else {
+      <p class="aum-panel__status">No AUM data available for this fund yet.</p>
+    }
+  }
+</div>

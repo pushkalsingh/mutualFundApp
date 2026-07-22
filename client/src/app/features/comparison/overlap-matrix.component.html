@@ -1,0 +1,47 @@
+<div class="overlap-matrix">
+  <h3>Portfolio Overlap Matrix</h3>
+  <p class="overlap-matrix__subtitle">
+    % of each fund's disclosed top holdings that's also held by the other fund (the standard "sum of the smaller
+    weight per shared stock" definition). Higher % means more duplicated exposure between the two funds.
+  </p>
+
+  @if (loading()) {
+    <app-spinner />
+  } @else if (data(); as d) {
+    <div class="overlap-matrix__toolbar">
+      <app-table-export-buttons [target]="exportTarget" filenameBase="portfolio-overlap-matrix" />
+    </div>
+    <div class="overlap-matrix__scroll">
+      <table #exportTarget>
+        <thead>
+          <tr>
+            <th></th>
+            @for (f of d.funds; track f.schemeCode) {
+              <th>{{ f.schemeName }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (f of d.funds; track f.schemeCode; let i = $index) {
+            <tr>
+              <th>{{ f.schemeName }}</th>
+              @for (value of d.matrix[i]; track $index; let j = $index) {
+                <td [class]="cellClass(value, i === j)">
+                  {{ value != null ? (value | number: '1.0-0') + '%' : '—' }}
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (d.commonHoldings.length > 0) {
+      <p class="overlap-matrix__common">
+        <strong>Held by all selected funds:</strong> {{ d.commonHoldings.join(', ') }}
+      </p>
+    } @else {
+      <p class="overlap-matrix__common">No single stock is common to every selected fund.</p>
+    }
+  }
+</div>
